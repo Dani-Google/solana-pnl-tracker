@@ -97,3 +97,12 @@ test("spanOf uses the oldest and newest signatures that have a blockTime", () =>
   assert.deepEqual(spanOf([{ blockTime: 300 }, { blockTime: 200 }, { blockTime: null }]), { from: 200000, to: 300000 });
   assert.equal(spanOf([{ blockTime: null }, { blockTime: null }]), null);
 });
+
+test("totals unrealized adds up when a token has no price", () => {
+  const { rows, totals } = computePnl([buy("A", 100, 1), buy("B", 100, 2)], { prices: new Map([["A", 0.011]]) });
+  near(totals.openCost, 3);
+  near(totals.openValue, 1.1);
+  near(totals.unrealized, -1.9);
+  near(rows.find((row) => row.mint === "A").unrealized, 0.1);
+  assert.equal(rows.find((row) => row.mint === "B").unrealized, null);
+});
